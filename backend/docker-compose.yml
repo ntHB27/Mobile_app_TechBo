@@ -1,0 +1,39 @@
+services:
+  # Database Service
+  mysqldb:
+    image: mysql:8.0
+    container_name: booking_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: booking_api
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      # TCP, not the socket: the image runs a temporary socket-only server during first setup
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      retries: 30
+
+  # Backend API Service
+  api:
+    build: .
+    container_name: booking_backend
+    depends_on:
+      mysqldb:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    env_file: .env
+    environment:
+      # Docker Compose sử dụng tên service 'mysqldb' làm hostname
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysqldb:3306/booking_api?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      # Các cấu hình khác có thể ghi đè tại đây nếu cần
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+
+volumes:
+  mysql_data:
