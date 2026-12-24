@@ -6,6 +6,7 @@ import { Button, ScrollView } from "react-native";
 const LINKS: [string, string][] = [
   ["Edit profile", "/profile/edit"],
   ["Change password", "/profile/change-password"],
+  ["My venues (owner)", "/owner/my-venues"],
 ];
 
 export default function ProfileStub() {
