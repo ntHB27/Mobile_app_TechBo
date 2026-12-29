@@ -47,7 +47,7 @@ fun AppNav() {
         composable("main") { MainTabs(nav) }
 
         // Each feature PR replaces one line below with its routes, e.g. venueRoutes(nav).
-        // profileRoutes(nav)
+        profileRoutes(nav)
 
         venueRoutes(nav)
 
