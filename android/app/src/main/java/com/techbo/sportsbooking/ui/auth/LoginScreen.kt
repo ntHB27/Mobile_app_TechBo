@@ -76,6 +76,7 @@ fun LoginScreen(nav: NavController) {
                 },
             ) { Text(if (busy) "Đang đăng nhập..." else "Đăng nhập") }
             TextButton(onClick = { nav.navigate("register") }) { Text("Chưa có tài khoản? Đăng ký") }
+            TextButton(onClick = { nav.navigate("forgot") }) { Text("Quên mật khẩu?") }
         }
     }
 }

@@ -12,5 +12,6 @@ fun AuthFlow() {
     NavHost(nav, startDestination = "login") {
         composable("login") { LoginScreen(nav) }
         composable("register") { RegisterScreen(nav) }
+        composable("forgot") { ForgotPasswordScreen(nav) }
     }
 }
