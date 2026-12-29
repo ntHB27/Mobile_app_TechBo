@@ -49,7 +49,7 @@ fun AppNav() {
         // Each feature PR replaces one line below with its routes, e.g. venueRoutes(nav).
         // profileRoutes(nav)
 
-        // venueRoutes(nav)
+        venueRoutes(nav)
 
         // bookingRoutes(nav)
 
