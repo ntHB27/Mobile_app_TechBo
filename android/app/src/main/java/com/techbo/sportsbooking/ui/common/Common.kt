@@ -20,6 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import org.json.JSONObject
+import retrofit2.HttpException
 import java.io.IOException
 import java.text.NumberFormat
 import java.util.Locale
@@ -27,7 +29,15 @@ import java.util.Locale
 /** Turns any error into a short message the user can read. */
 fun errorMessage(e: Throwable): String = when (e) {
     is IOException -> "Không có kết nối mạng. Kiểm tra Wi-Fi/4G rồi thử lại."
+    is HttpException -> serverMessage(e) ?: "Lỗi máy chủ (${e.code()})"
     else -> e.message ?: "Đã có lỗi xảy ra"
+}
+
+// The backend answers errors either as plain text or as {"message": "..."}.
+private fun serverMessage(e: HttpException): String? {
+    val body = e.response()?.errorBody()?.string()?.takeIf { it.isNotBlank() } ?: return null
+    return runCatching { JSONObject(body).optString("message").ifBlank { null } }.getOrNull()
+        ?: body.takeIf { !it.trimStart().startsWith("{") && it.length < 200 }
 }
 
 fun formatVnd(amount: Number?): String =
