@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.techbo.sportsbooking.data.Session
 import com.techbo.sportsbooking.ui.AppNav
+import com.techbo.sportsbooking.ui.auth.AuthFlow
 import com.techbo.sportsbooking.ui.theme.SportsBookingTheme
 
 class MainActivity : ComponentActivity() {
@@ -15,7 +16,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             SportsBookingTheme {
-                AppNav()
+                if (Session.token == null) AuthFlow() else AppNav()
             }
         }
     }
