@@ -45,4 +45,5 @@ dependencies {
     implementation(libs.retrofit.gson)
     implementation(libs.coil.compose)
     implementation(libs.coil.network)
+    testImplementation(libs.junit)
 }
