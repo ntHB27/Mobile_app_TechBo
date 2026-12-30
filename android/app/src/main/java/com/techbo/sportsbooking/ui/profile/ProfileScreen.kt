@@ -37,6 +37,7 @@ fun ProfileScreen(nav: NavController) {
         add("Đổi mật khẩu" to "profile/password")
         // Owner links (feat/android-owner)
         if (Session.isOwner) add("Sân của tôi" to "owner/venues")
+        if (Session.isOwner) add("Đơn đặt sân của khách" to "owner/bookings")
 
         // Admin links (feat/admin)
     }
