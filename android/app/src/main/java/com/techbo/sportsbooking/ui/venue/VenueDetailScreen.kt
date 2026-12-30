@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -75,7 +76,9 @@ private fun VenueDetailContent(nav: NavController, venue: VenueDetail) {
                         OutlinedButton(onClick = { open("tel:$phone") }) { Text("Gọi $phone") }
                     }
                 }
-                // Book button (feat/payment-booking)
+                Button(onClick = { nav.navigate("booking/schedule/${venue.id}") }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Đặt sân")
+                }
             }
             HorizontalDivider()
             Text("Sân con", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(16.dp))
