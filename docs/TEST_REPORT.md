@@ -73,3 +73,19 @@ Ngày test: 31/12/2026. Bản test: `main` 85fbb39 (tree ef1721d). Làm theo `do
 
 ## Kết luận
 Chưa đạt tiêu chí. Còn 4 lỗi nghiêm trọng: đặt trùng (1, 2), lộ quyền sửa sân (3) và sai tiền (4). Cần sửa các lỗi này rồi test lại, và test thêm những phần cần key thật trên máy thật.
+
+## Test lại sau PR "Fix critical booking bugs"
+- Lỗi 1–4 đã sửa:
+  - **Lỗi 1:** khóa dòng court và dùng READ_COMMITTED khi tạo booking.
+  - **Lỗi 2:** index slot không còn unique. Lúc khởi động, backend tự bỏ index unique cũ trên DB cũ.
+  - **Lỗi 3:** chỉ chủ sân mới thêm, sửa, xóa được court.
+  - **Lỗi 4:** đơn chưa thanh toán thì hủy luôn, không hoàn tiền.
+- **Backend unit test:** 26/26 qua, trong đó có 6 test mới (`CourtServiceTest` và hủy đơn chưa thanh toán).
+- **API:** 67/67 qua.
+  - 50 request cùng slot → 1 booking.
+  - 50 request khung chồng nhau → không có cặp chồng giờ.
+  - Owner B sửa court của A → 403.
+  - Hủy rồi đặt lại slot → được.
+- **Scheduler:** slot đã có 1 booking hủy, booking mới quá hạn vẫn được hủy, log không còn `Duplicate entry`.
+- **DB tạo từ bản cũ:** sau khi khởi động bản mới, index unique cũ được đổi thành index thường.
+- **Còn lại:** lỗi 5–9 và các phần cần key thật chưa test.

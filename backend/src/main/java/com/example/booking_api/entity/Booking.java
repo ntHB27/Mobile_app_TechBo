@@ -12,7 +12,9 @@ import java.util.UUID;
 @Table(
         name = "bookings",
         indexes = {
-                @Index(columnList = "court_id, start_time, end_time, status", unique = true),
+                // Not unique: one slot can hold several CANCELED bookings over time. Double booking is
+                // prevented in BookingService.createBooking.
+                @Index(columnList = "court_id, start_time, end_time, status"),
                 @Index(columnList = "user_id, start_time")
         }
 )
