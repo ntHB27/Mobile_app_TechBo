@@ -82,7 +82,9 @@ public class BookingService {
     }
 
     // --- 2. CREATE BOOKING ---
-    @Transactional
+    // The court row lock makes bookings for one court wait for each other; READ_COMMITTED lets the
+    // overlap count see the booking the previous request just saved (MySQL's default would not).
+    @org.springframework.transaction.annotation.Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public BookingCreateResponse createBooking(String firebaseUid, BookingCreateRequest req) {
         User user = userRepository.findByFirebaseUid(firebaseUid).orElseThrow(() -> new RuntimeException("User not found"));
         LocalDateTime start = req.getStartTime();
@@ -91,7 +93,7 @@ public class BookingService {
         if (start == null || end == null) throw new IllegalArgumentException("start_time and end_time are required");
         if (!start.isBefore(end)) throw new IllegalArgumentException("start_time must be before end_time");
 
-        Court court = courtRepository.findById(req.getCourtId()).orElseThrow(() -> new RuntimeException("Court not found"));
+        Court court = courtRepository.findByIdForUpdate(req.getCourtId()).orElseThrow(() -> new RuntimeException("Court not found"));
         if (Boolean.FALSE.equals(court.getIsActive())) throw new IllegalArgumentException("Court is not active");
 
         if (bookingRepository.countOverlappingBookings(court.getId(), start, end) > 0) {

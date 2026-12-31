@@ -106,7 +106,7 @@ public class BookingServiceTest {
 
         when(userRepository.findByFirebaseUid("test_firebase_uid_123"))
                 .thenReturn(Optional.of(testUser));
-        when(courtRepository.findById(testCourt.getId()))
+        when(courtRepository.findByIdForUpdate(testCourt.getId()))
                 .thenReturn(Optional.of(testCourt));
         when(bookingRepository.countOverlappingBookings(any(), any(), any()))
                 .thenReturn(0L);
@@ -140,7 +140,7 @@ public class BookingServiceTest {
 
         when(userRepository.findByFirebaseUid("test_firebase_uid_123"))
                 .thenReturn(Optional.of(testUser));
-        when(courtRepository.findById(any(UUID.class)))
+        when(courtRepository.findByIdForUpdate(any(UUID.class)))
                 .thenReturn(Optional.empty());
 
         // Act & Assert
@@ -162,7 +162,7 @@ public class BookingServiceTest {
 
         when(userRepository.findByFirebaseUid("test_firebase_uid_123"))
                 .thenReturn(Optional.of(testUser));
-        when(courtRepository.findById(testCourt.getId()))
+        when(courtRepository.findByIdForUpdate(testCourt.getId()))
                 .thenReturn(Optional.of(testCourt));
         when(bookingRepository.countOverlappingBookings(any(), any(), any()))
                 .thenReturn(1L);
