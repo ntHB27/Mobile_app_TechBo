@@ -55,7 +55,7 @@ fun AppNav() {
 
         ownerRoutes(nav)
 
-        // myBookingRoutes(nav)
+        myBookingRoutes(nav)
 
         // adminRoutes(nav)
     }
