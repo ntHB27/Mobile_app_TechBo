@@ -7,6 +7,7 @@ import com.example.booking_api.entity.Venue;
 import com.example.booking_api.repository.CourtRepository;
 import com.example.booking_api.repository.VenueRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,9 +22,10 @@ public class CourtService {
     private final VenueRepository venueRepository;
 
     // ---------------- CREATE ----------------
-    public CourtResponse createCourt(UUID venueId, CourtRequest req) {
+    public CourtResponse createCourt(String firebaseUid, UUID venueId, CourtRequest req) {
         Venue venue = venueRepository.findById(venueId)
                 .orElseThrow(() -> new RuntimeException("Venue not found"));
+        checkOwner(venue, firebaseUid);
 
         Court court = new Court();
         court.setVenue(venue);
@@ -58,9 +60,8 @@ public class CourtService {
     }
 
     // ---------------- UPDATE ----------------
-    public CourtResponse updateCourt(UUID venueId, UUID courtId, CourtRequest req) {
-        Court court = courtRepository.findById(courtId)
-                .orElseThrow(() -> new RuntimeException("Court not found"));
+    public CourtResponse updateCourt(String firebaseUid, UUID venueId, UUID courtId, CourtRequest req) {
+        Court court = findOwnedCourt(firebaseUid, venueId, courtId);
 
         court.setName(req.getName());
         court.setSport(req.getSport());
@@ -72,11 +73,28 @@ public class CourtService {
     }
 
     // ---------------- DELETE ----------------
-    public void deleteCourt(UUID venueId, UUID courtId) {
-        Court court = courtRepository.findById(courtId)
-                .orElseThrow(() -> new RuntimeException("Court not found"));
+    public void deleteCourt(String firebaseUid, UUID venueId, UUID courtId) {
+        Court court = findOwnedCourt(firebaseUid, venueId, courtId);
 
         courtRepository.delete(court);
+    }
+
+    // ---------------- OWNERSHIP ----------------
+    private Court findOwnedCourt(String firebaseUid, UUID venueId, UUID courtId) {
+        Court court = courtRepository.findById(courtId)
+                .orElseThrow(() -> new RuntimeException("Court not found"));
+        if (!court.getVenue().getId().equals(venueId)) {
+            throw new RuntimeException("Court does not belong to this venue");
+        }
+        checkOwner(court.getVenue(), firebaseUid);
+        return court;
+    }
+
+    // Spring Security answers AccessDeniedException with 403.
+    private void checkOwner(Venue venue, String firebaseUid) {
+        if (venue.getOwner() == null || !venue.getOwner().getFirebaseUid().equals(firebaseUid)) {
+            throw new AccessDeniedException("Only the venue owner can change its courts");
+        }
     }
 
     // ---------------- MAPPING ----------------
