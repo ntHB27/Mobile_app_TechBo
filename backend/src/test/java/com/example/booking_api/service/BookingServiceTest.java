@@ -227,6 +227,29 @@ public class BookingServiceTest {
         assertEquals(new BigDecimal("60000.00"), response.getRefundAmount());
     }
 
+    // Cancelling before paying: no refund request, the slot is freed right away
+    @Test
+    void cancelBooking_Unpaid_NoRefundRequest() {
+        BookingCancelRequest cancelRequest = new BookingCancelRequest();
+        cancelRequest.setCancelReason("Change of plans");
+        cancelRequest.setBankName("VCB");
+        cancelRequest.setAccountNumber("1234567890");
+        cancelRequest.setAccountHolderName("Test User");
+
+        testBooking.setStartTime(LocalDateTime.now().plusHours(7));
+        testBooking.setStatus(BookingStatus.PENDING_PAYMENT);
+
+        when(userRepository.findByFirebaseUid("test_firebase_uid_123"))
+                .thenReturn(Optional.of(testUser));
+        when(bookingRepository.findById(bookingId))
+                .thenReturn(Optional.of(testBooking));
+
+        BookingCancelResponse response = bookingService.cancelBooking("test_firebase_uid_123", bookingId, cancelRequest);
+
+        assertEquals(BookingStatus.CANCELED, response.getStatus());
+        assertEquals(0, BigDecimal.ZERO.compareTo(response.getRefundAmount()));
+    }
+
     // Test 6: Cancel Booking - 50% Refund (2-6 hours)
     @Test
     void cancelBooking_PartialRefund() {

@@ -374,8 +374,11 @@ public class BookingService {
             refundPercentage = BigDecimal.ZERO;
         }
 
+        // Nothing has been paid before the user taps "đã thanh toán" (or VNPay confirms): no refund.
+        boolean unpaid = booking.getStatus() == BookingStatus.PENDING || booking.getStatus() == BookingStatus.PENDING_PAYMENT;
         BigDecimal paidAmount = booking.getDepositAmount();
         if (paidAmount == null) paidAmount = booking.getTotalAmount().multiply(new BigDecimal("0.3"));
+        if (unpaid) paidAmount = BigDecimal.ZERO;
         BigDecimal refundAmount = paidAmount.multiply(refundPercentage).setScale(2, RoundingMode.HALF_UP);
 
         Payment payment = booking.getPayment();
