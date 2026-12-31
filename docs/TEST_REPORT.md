@@ -88,4 +88,20 @@ Chưa đạt tiêu chí. Còn 4 lỗi nghiêm trọng: đặt trùng (1, 2), l�
   - Hủy rồi đặt lại slot → được.
 - **Scheduler:** slot đã có 1 booking hủy, booking mới quá hạn vẫn được hủy, log không còn `Duplicate entry`.
 - **DB tạo từ bản cũ:** sau khi khởi động bản mới, index unique cũ được đổi thành index thường.
-- **Còn lại:** lỗi 5–9 và các phần cần key thật chưa test.
+- **Còn lại:** các phần cần key thật chưa test.
+
+## Test lại sau PR "Fix minor bugs from the test report"
+- **Lỗi 5:** backend nhận ra mã lỗi sai email/mật khẩu của Firebase và trả 401 "Sai thông tin đăng nhập".
+  - Có test mới `AuthServiceTest`.
+  - Lỗi khác (ví dụ key không hợp lệ) vẫn không bị báo nhầm là sai mật khẩu.
+  - Chưa thử với key thật.
+- **Lỗi 6:** app mặc định gọi `127.0.0.1:8080` qua `adb reverse`. Trên máy ảo API 37, app tải được danh sách sân. README đã ghi cách chạy.
+- **Lỗi 7:**
+  - Form sân báo "Vui lòng nhập quận/huyện" (và thành phố) ngay trên app.
+  - Backend trả message của lỗi validate, ví dụ "Quận/huyện không được để trống", thay vì 400 không có lý do.
+- **Lỗi 8:** màn chọn giờ hiện "T5 31/12", "CN 03/01".
+- **Lỗi 9:** cuộn danh sách thì ô tìm kiếm và hàng chip trượt đi. Khi xoay ngang với cỡ chữ 1.3, danh sách có thêm chỗ.
+- **Kiểm tra chung:**
+  - API test lại 67/67.
+  - Backend 28/28 ServiceTest.
+  - Android build, lint 0 lỗi, unit test qua.
