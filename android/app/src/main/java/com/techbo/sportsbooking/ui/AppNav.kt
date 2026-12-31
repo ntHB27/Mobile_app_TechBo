@@ -31,6 +31,7 @@ import com.techbo.sportsbooking.ui.booking.MyBookingsScreen
 import com.techbo.sportsbooking.ui.home.HomeScreen
 import com.techbo.sportsbooking.ui.nearby.NearbyScreen
 import com.techbo.sportsbooking.ui.notification.NotificationScreen
+import com.techbo.sportsbooking.ui.notification.UnreadWatcher
 import com.techbo.sportsbooking.ui.profile.ProfileScreen
 
 private class Tab(val label: String, val icon: ImageVector, val screen: @Composable (NavController) -> Unit)
@@ -67,6 +68,7 @@ fun AppNav() {
 @Composable
 private fun MainTabs(nav: NavController) {
     var selected by rememberSaveable { mutableIntStateOf(0) }
+    UnreadWatcher()
     Scaffold(
         bottomBar = {
             NavigationBar {
