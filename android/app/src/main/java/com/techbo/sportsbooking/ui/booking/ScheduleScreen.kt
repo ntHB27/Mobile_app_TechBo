@@ -48,7 +48,10 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
-private val dayFormat = DateTimeFormatter.ofPattern("EEE\ndd/MM")
+// Vietnamese weekday names whatever the phone's language ("EEE" gives "Thu" on an English phone).
+private val weekdays = listOf("T2", "T3", "T4", "T5", "T6", "T7", "CN")
+private val dayMonth = DateTimeFormatter.ofPattern("dd/MM")
+private fun dayLabel(d: LocalDate) = weekdays[d.dayOfWeek.value - 1] + "\n" + d.format(dayMonth)
 
 @Composable
 fun ScheduleScreen(nav: NavController, venueId: String) {
@@ -59,7 +62,7 @@ fun ScheduleScreen(nav: NavController, venueId: String) {
         Column {
             LazyRow(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(days) { day ->
-                    FilterChip(selected = day == date, onClick = { date = day }, label = { Text(day.format(dayFormat)) })
+                    FilterChip(selected = day == date, onClick = { date = day }, label = { Text(dayLabel(day)) })
                 }
             }
             Loadable(key = date, load = { Network.create<BookingApi>().availability(venueId, date.toString()) }) { data, _ ->
