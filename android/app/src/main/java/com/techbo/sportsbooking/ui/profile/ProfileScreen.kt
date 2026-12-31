@@ -40,6 +40,8 @@ fun ProfileScreen(nav: NavController) {
         if (Session.isOwner) add("Đơn đặt sân của khách" to "owner/bookings")
 
         // Admin links (feat/admin)
+        if (Session.isAdmin) add("Duyệt sân (admin)" to "admin/venues")
+        if (Session.isAdmin) add("Quản lý người dùng (admin)" to "admin/users")
     }
 
     Screen("Tài khoản") {
