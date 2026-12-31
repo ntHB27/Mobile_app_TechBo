@@ -21,6 +21,7 @@ jobs:
           java-version: 21
           cache: maven
       - run: ./mvnw -B -DskipTests package
+      - run: ./mvnw -B test -Dtest='*ServiceTest'
 
   android:
     runs-on: ubuntu-latest
