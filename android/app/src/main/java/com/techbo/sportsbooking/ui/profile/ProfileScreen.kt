@@ -40,6 +40,7 @@ fun ProfileScreen(nav: NavController) {
 
         // Admin links (feat/admin)
         if (Session.isAdmin) add("Duyệt sân (admin)" to "admin/venues")
+        if (Session.isAdmin) add("Quản lý người dùng (admin)" to "admin/users")
     }
 
     Screen("Tài khoản") {
