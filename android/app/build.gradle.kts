@@ -5,7 +5,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-// Backend address: emulator default, override per machine with api.url=... in android/local.properties
+// Backend address. The default needs `adb reverse tcp:8080 tcp:8080`: Android 17 blocks apps from 10.0.2.2 and
+// Wi-Fi IPs (local network), but not from 127.0.0.1. Override per machine with api.url=... in android/local.properties
 val localProps = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
@@ -20,7 +21,7 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
-        buildConfigField("String", "API_URL", "\"${localProps.getProperty("api.url", "http://10.0.2.2:8080/api/v1/")}\"")
+        buildConfigField("String", "API_URL", "\"${localProps.getProperty("api.url", "http://127.0.0.1:8080/api/v1/")}\"")
     }
 
     buildFeatures {

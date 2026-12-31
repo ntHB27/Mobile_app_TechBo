@@ -99,6 +99,8 @@ private fun VenueForm(nav: NavController, venue: OwnerVenue?) {
     val errors = mapOf(
         "name" to Validate.required(name, "tên sân"),
         "address" to Validate.required(address, "địa chỉ"),
+        "district" to Validate.required(district, "quận/huyện"),
+        "city" to Validate.required(city, "thành phố"),
         "phone" to Validate.phone(phone),
         "open" to if (TIME.matches(open)) null else "Giờ dạng HH:mm",
         "close" to if (!TIME.matches(close)) "Giờ dạng HH:mm" else if (close <= open) "Giờ đóng phải sau giờ mở" else null,
@@ -114,8 +116,8 @@ private fun VenueForm(nav: NavController, venue: OwnerVenue?) {
         Field(name, { name = it }, "Tên sân", err("name"))
         Field(address, { address = it }, "Địa chỉ", err("address"))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.weight(1f)) { Field(district, { district = it }, "Quận/huyện") }
-            Column(Modifier.weight(1f)) { Field(city, { city = it }, "Thành phố") }
+            Column(Modifier.weight(1f)) { Field(district, { district = it }, "Quận/huyện", err("district")) }
+            Column(Modifier.weight(1f)) { Field(city, { city = it }, "Thành phố", err("city")) }
         }
         Field(phone, { phone = it }, "Số điện thoại", err("phone"), KeyboardType.Phone)
         Field(description, { description = it }, "Mô tả", singleLine = false)

@@ -13,10 +13,20 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.techbo.sportsbooking.data.Network
@@ -40,18 +50,43 @@ fun HomeScreen(nav: NavController) {
         query = text.trim()
     }
 
-    Screen("Tìm sân") {
-        Column {
-            Column(Modifier.padding(horizontal = 16.dp)) {
-                Field(text, { text = it }, "Tên sân hoặc địa chỉ")
+    // The search box and chips slide away while the list scrolls down and come back on scroll up,
+    // so a phone held sideways (or with large text) still has room for the list.
+    var headerHeight by remember { mutableIntStateOf(0) }
+    var headerOffset by remember { mutableFloatStateOf(0f) }
+    val collapse = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                val old = headerOffset
+                headerOffset = (old + available.y).coerceIn(-headerHeight.toFloat(), 0f)
+                return Offset(0f, headerOffset - old)
             }
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+        }
+    }
+
+    Screen("Tìm sân") {
+        Column(Modifier.nestedScroll(collapse)) {
+            Column(
+                Modifier
+                    .clipToBounds()
+                    .layout { measurable, constraints ->
+                        val header = measurable.measure(constraints)
+                        val shown = (header.height + headerOffset).toInt().coerceAtLeast(0)
+                        layout(header.width, shown) { header.place(0, headerOffset.toInt()) }
+                    }
+                    .onSizeChanged { headerHeight = it.height },
             ) {
-                FilterChip(selected = sport == null, onClick = { sport = null }, label = { Text("Tất cả") })
-                SPORTS.forEach { (code, label) ->
-                    FilterChip(selected = sport == code, onClick = { sport = code }, label = { Text(label) })
+                Column(Modifier.padding(horizontal = 16.dp)) {
+                    Field(text, { text = it }, "Tên sân hoặc địa chỉ")
+                }
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    FilterChip(selected = sport == null, onClick = { sport = null }, label = { Text("Tất cả") })
+                    SPORTS.forEach { (code, label) ->
+                        FilterChip(selected = sport == code, onClick = { sport = code }, label = { Text(label) })
+                    }
                 }
             }
             Loadable(

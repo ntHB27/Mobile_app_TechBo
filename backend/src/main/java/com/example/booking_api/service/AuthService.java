@@ -128,8 +128,16 @@ public class AuthService {
             return new LoginResponse(idToken, userInfo);
 
         } catch (Exception e) {
+            // AuthController answers 401 "Sai thông tin đăng nhập" only when the message holds "401".
+            if (isWrongCredentials(e.getMessage())) throw new RuntimeException("401: Wrong email or password");
             throw new RuntimeException("403: Login failed - " + e.getMessage());
         }
+    }
+
+    // Firebase answers a wrong email or password with HTTP 400 and one of these codes, never with 401.
+    static boolean isWrongCredentials(String firebaseError) {
+        return firebaseError != null && (firebaseError.contains("INVALID_LOGIN_CREDENTIALS")
+                || firebaseError.contains("INVALID_PASSWORD") || firebaseError.contains("EMAIL_NOT_FOUND"));
     }
 
     public ForgotPasswordResponse forgotPassword(ForgotPasswordRequest request) {
