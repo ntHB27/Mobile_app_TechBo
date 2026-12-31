@@ -11,18 +11,14 @@ Native Android app in Kotlin and Jetpack Compose. It talks to the Spring Boot AP
 2. Open the `android/` folder in Android Studio and wait for Gradle sync.
 3. Choose an emulator or plug in a phone, then press Run.
 
-The app calls `http://10.0.2.2:8080/api/v1/`, which is your computer as seen from the emulator.
-On a real phone, put your computer's Wi-Fi IP in `android/local.properties` (this file is not committed):
-```properties
-api.url=http://192.168.1.10:8080/api/v1/
-```
-Phone and computer must be on the same Wi-Fi.
-
-If the emulator shows "Không có kết nối mạng" while the backend is running, `10.0.2.2` is blocked on your computer.
-Forward the port instead, then set `api.url=http://127.0.0.1:8080/api/v1/` and run the app again:
+The app calls `http://127.0.0.1:8080/api/v1/`. Forward that port from the emulator or the USB phone to your computer
+before you press Run:
 ```bash
-adb reverse tcp:8080 tcp:8080    # again after every emulator restart
+adb reverse tcp:8080 tcp:8080    # again after every emulator restart or phone replug
 ```
+Without it, the app shows "Không có kết nối mạng". The old addresses (`10.0.2.2`, or your computer's Wi-Fi IP) only work
+up to Android 16: Android 17 blocks apps from the local network. To use one anyway, put it in `android/local.properties`
+(this file is not committed), for example `api.url=http://192.168.1.10:8080/api/v1/`.
 
 From the command line: `./gradlew assembleDebug` builds `app/build/outputs/apk/debug/app-debug.apk`,
 `./gradlew lintDebug testDebugUnitTest` runs lint and the unit tests.
